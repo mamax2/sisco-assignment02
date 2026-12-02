@@ -1,0 +1,27 @@
+JavaPathfinder core system v8.0 (rev c517709377c52fc91f04544fa8e3c2eaed9b3341) - (C) 2005-2014 United States Government. All rights reserved.
+
+
+====================================================== system under test
+sisco.jpf.TestNBodyMT.main()
+
+====================================================== search started: 11/30/26, 7:02 PM
+ok: same result as the sequential version
+ok: same result as the sequential version
+ok: same result as the sequential version
+ok: same result as the sequential version
+ok: same result as the sequential version
+
+====================================================== results
+no errors detected
+
+====================================================== statistics
+elapsed time:       00:00:01
+states:             new=12327,visited=20197,backtracked=32524,end=5
+search:             maxDepth=95,constraints=0
+choice generators:  thread=12327 (signal=273,lock=818,sharedRef=5886,threadApi=11,reschedule=5339), data=0
+heap:               new=672,released=205,maxLive=531,gcCycles=29001
+instructions:       204748
+max memory:         153MB
+loaded code:        classes=88,methods=2330
+
+====================================================== search finished: 11/30/26, 7:02 PM

@@ -55,7 +55,7 @@ public class NBodySimulation {
 		/* init virtual time */
 
 		vt = 0;
-		dt = 0.001;
+		dt = 0.01;  
 
 		long iter = 0;
 

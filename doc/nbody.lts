@@ -9,7 +9,6 @@
  * Da verificare in LTSA:
  *   Check -> Safety   su SIM       (nessuna violazione, nessun deadlock)
  *   Check -> Progress su SIM       (STEP soddisfatta)
- *   Check -> Safety   su SIM_NOMID (PHASES violata: la barriera MID serve)
  */
 
 const NW = 2              // numero di worker
@@ -48,18 +47,3 @@ Q[c:0..NW][u:0..NW] = ( when (c < NW && u == 0)   w[W].computeVel -> Q[c+1][0]
 progress STEP = {advanceVt}
 
 ||SIM = (BARRIER || forall[i:W] WORKER(i) || MASTER || PHASES).
-
-
-/* ---- versione sbagliata: senza la barriera MID ---- */
-
-WORKER_NOMID(I=1) = ( p[I].arrive -> release      // START
-                    -> w[I].computeVel
-                    -> w[I].updatePos              // niente MID!
-                    -> p[I].arrive -> release      // END
-                    -> WORKER_NOMID ).
-
-MASTER_NOMID = ( p[0].arrive -> release
-               -> p[0].arrive -> release
-               -> advanceVt -> MASTER_NOMID ).
-
-||SIM_NOMID = (BARRIER || forall[i:W] WORKER_NOMID(i) || MASTER_NOMID || PHASES).

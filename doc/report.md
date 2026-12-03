@@ -2,18 +2,18 @@
 
 Concurrent Systems, a.a. 2026-2027 — ISI LM, UNIBO Cesena
 
-<!-- Autori: inserire nomi, cognomi e matricole -->
+**Autori:** <!-- DA COMPLETARE: nome, cognome e matricola di ciascun componente del gruppo -->
 
 ---
 
 ## 1. Introduzione
 
-L'obiettivo dell'assignment è sviluppare versioni concorrenti della simulazione N-Body fornita in forma sequenziale (`sisco.ass02.n_body_seq`). Sono state realizzate:
+L'obiettivo dell'assignment è sviluppare versioni concorrenti della simulazione N-Body fornita in forma sequenziale (`sisco.ass02.common.n_body_seq`). Sono state realizzate:
 
 - **step 1** (senza GUI, orientato alle prestazioni):
   - una versione basata su **programmazione multithread con platform thread** e monitor scritti da noi (`sisco.ass02.mt`);
   - una versione **task-based** basata sull'**Executor Framework** di Java (`sisco.ass02.exec`);
-- **step 2**: una **GUI** che visualizza la simulazione e permette di avviarla, sospenderla, riprenderla, eseguirla passo-passo e fermarla (`sisco.ass02.gui`).
+- **step 2**: una **GUI** che visualizza ogni step della simulazione e permette di avviarla, sospenderla, eseguirla passo-passo e fermarla (`sisco.ass02.gui`).
 
 Il comportamento della versione multithread è stato modellato in **FSP** e verificato con **LTSA**; il programma (in versione semplificata) è stato verificato con **Java PathFinder**. Infine sono riportati i test di prestazione rispetto alla versione sequenziale.
 
@@ -57,17 +57,20 @@ Il progetto è organizzato nei seguenti package:
 
 | Package | Contenuto |
 |---|---|
-| `sisco.ass02.n_body_seq` | versione sequenziale fornita (modello dei corpi, fisica, GUI originale) |
+| `sisco.ass02.common.n_body_seq` | versione sequenziale fornita (modello dei corpi, fisica, GUI originale) |
 | `sisco.ass02.common` | contratto comune: `SimulationEngine`, `BodyView`, `SimulationController`, `SimulationListener`, `SimulationState`, `SimulationConfig` |
 | `sisco.ass02.mt` | versione multithread: `MultiThreadedEngine`, `Worker`, `Barrier`, `BarrierImpl` |
 | `sisco.ass02.exec` | versione task-based: `ExecutorEngine` |
 | `sisco.ass02.gui` | GUI: `SimulationFrame`, `BodiesPanel`, `DefaultSimulationController`, `GuiMain` |
-| `sisco.ass02.bench` | programmi di misura delle prestazioni |
+| `sisco.ass02.bench` | `BenchmarkMain`: misura delle prestazioni delle tre versioni |
 
 Entrambi i motori implementano l'interfaccia `SimulationEngine` (`step()`, `runSteps(m)`, `getBodies()`, `getVirtualTime()`, `shutdown()`), quindi benchmark e GUI possono usarli in modo intercambiabile. Lo stato dei corpi è esposto all'esterno solo tramite l'interfaccia in sola lettura `BodyView`. La fisica non è stata duplicata: entrambi i motori riusano il calcolo della forza della versione sequenziale (`NBodySimulation.computeTotalGForceOnBody`).
 
 ![Diagramma delle classi](img/class-diagram.png)
-<!-- inserire il diagramma delle classi/componenti in doc/img/class-diagram.png -->
+<!-- FOTO DA AGGIUNGERE: doc/img/class-diagram.png — diagramma delle classi con i package common, mt, exec, gui
+     (interfacce SimulationEngine / SimulationController / SimulationListener / BodyView, i due motori,
+     Worker e BarrierImpl, controller e view). Si può generare da IntelliJ: tasto destro sul package
+     sisco.ass02 -> Diagrams -> Show Diagram, poi esporta come immagine. -->
 
 ---
 
@@ -124,7 +127,7 @@ public synchronized void hitAndWaitAll() throws InterruptedException {
 **Visibilità della memoria.** I campi dei corpi non sono `volatile` né protetti da lock. La correttezza è garantita dalla relazione *happens-before* stabilita dal monitor: tutte le scritture effettuate da un thread prima di entrare nella barriera sono visibili agli altri thread dopo che ne sono usciti.
 
 ### 4.4 Terminazione
-`shutdown()` interrompe i worker, che sono sospesi sulla barriera START e terminano ricevendo `InterruptedException`, e ne attende la terminazione con `join()`. Il metodo deve essere invocato dal thread che esegue gli step, quando nessuno step è in corso (nella GUI lo fa il thread di simulazione all'uscita dal proprio ciclo); invocare `step()` dopo `shutdown()` produce un `IllegalStateException` invece di un blocco indefinito.
+`shutdown()` interrompe i worker, che sono sospesi sulla barriera START e terminano ricevendo `InterruptedException`, e ne attende la terminazione con `join()`. Il metodo deve essere invocato dal thread che esegue gli step, quando nessuno step è in corso (nella GUI lo fa il thread di simulazione all'uscita dal proprio ciclo); dopo `shutdown()` il motore non può più essere usato.
 
 ---
 
@@ -132,12 +135,19 @@ public synchronized void hitAndWaitAll() throws InterruptedException {
 
 `ExecutorEngine` utilizza un `ExecutorService` a pool fisso (`Executors.newFixedThreadPool(numThreads)`), creato una sola volta. Ad ogni step:
 
-1. **fase 1**: i corpi vengono suddivisi in `min(numThreads, N)` blocchi contigui (i primi blocchi ricevono un corpo in più se la divisione non è esatta); per ogni blocco viene creato un task (`Callable`) che calcola forze e velocità dei propri corpi. I task sono sottomessi con `invokeAll`, che restituisce solo quando **tutti** i task sono terminati: questo realizza il vincolo fase 1 → fase 2 senza barriere esplicite. I `Future` restituiti sono poi controllati per propagare eventuali eccezioni dei task (in tal caso i task rimanenti vengono cancellati);
+1. **fase 1**: i corpi vengono suddivisi in `min(numThreads, N)` blocchi contigui (i primi blocchi ricevono un corpo in più se la divisione non è esatta); per ogni blocco viene creato un task (`Callable`) che calcola forze e velocità dei propri corpi. I task sono sottomessi con `invokeAll`, che restituisce solo quando **tutti** i task sono terminati: questo realizza il vincolo fase 1 → fase 2 senza barriere esplicite. I `Future` restituiti sono poi controllati per propagare al chiamante eventuali eccezioni dei task;
 2. **fase 2**: il thread chiamante aggiorna le posizioni di tutti i corpi e incrementa il tempo virtuale. Questa fase ha costo O(N), trascurabile rispetto alla fase 1 (O(N²)), ed eseguirla nel thread chiamante evita un secondo ciclo di sottomissione e attesa dei task.
 
-`shutdown()` invoca lo shutdown dell'executor.
+`shutdown()` invoca lo shutdown dell'executor, che termina i thread del pool.
 
-<!-- eventuale integrazione: perché invokeAll, scelta del numero di task, confronto con la versione multithread -->
+**Scelte di progetto.**
+
+- *Un pool creato una sola volta*: i thread del pool sono riutilizzati in tutti gli step; ad ogni step si creano solo i task, oggetti leggeri, e non nuovi thread.
+- *`invokeAll` come punto di sincronizzazione*: il metodo blocca il chiamante finché tutti i task dello step non sono completati, quindi svolge lo stesso ruolo della barriera MID della versione multithread. Il ruolo delle barriere START ed END è svolto implicitamente dal fatto che il chiamante sottomette i task dello step successivo solo dopo aver aggiornato le posizioni. Non serve alcun meccanismo di sincronizzazione scritto a mano.
+- *Un task per blocco, non per corpo*: con un task per corpo si avrebbero N task per step e il costo di gestione della coda dell'executor diventerebbe rilevante; con un task per thread il lavoro è già bilanciato, perché ogni corpo ha lo stesso costo.
+- *Visibilità della memoria*: le garanzie *happens-before* dell'Executor Framework (le azioni di un task precedono il ritorno del relativo `Future.get()`, e le azioni precedenti alla sottomissione precedono l'esecuzione del task) assicurano che il chiamante veda le velocità calcolate dai task e che i task vedano le posizioni aggiornate nello step precedente.
+
+**Confronto con la versione multithread.** Le due versioni hanno la stessa decomposizione (blocchi di corpi e due fasi per step) ma differiscono nel modo in cui è espressa la coordinazione: nella versione multithread i worker sono thread di lunga durata che si sincronizzano esplicitamente tramite un monitor scritto da noi; nella versione task-based il ciclo di vita dei thread e la sincronizzazione sono delegati all'executor, e il codice risulta più breve. Il prezzo è la creazione e l'attesa dei task ad ogni step, il cui effetto è misurato nella sezione 9.
 
 ---
 
@@ -147,36 +157,51 @@ public synchronized void hitAndWaitAll() throws InterruptedException {
 L'architettura segue lo schema Model-View-Controller:
 
 - **Model**: il motore di simulazione (`SimulationEngine`), uno qualsiasi dei due motori concorrenti (in `GuiMain` viene usato `ExecutorEngine`);
-- **View**: `SimulationFrame` (finestra con i pulsanti Start, Pause, Resume, Step, Stop e una barra di stato) e `BodiesPanel` (disegno dei corpi). La view implementa `SimulationListener` ed è notificata al termine di ogni step;
+- **View**: `SimulationFrame` (finestra con i pulsanti Start, Pause, Step e Stop, che corrispondono ai comandi richiesti: avvio, sospensione, esecuzione passo-passo e arresto, e una barra con stato, numero di step e tempo virtuale) e `BodiesPanel` (disegno dei corpi). La view implementa `SimulationListener` ed è notificata al termine di ogni step;
 - **Controller**: `DefaultSimulationController`, che possiede un thread dedicato all'esecuzione della simulazione (`simulation-loop-thread`).
 
 ![GUI della simulazione](img/gui.png)
-<!-- inserire uno screenshot della GUI in doc/img/gui.png -->
+<!-- FOTO DA AGGIUNGERE: doc/img/gui.png — screenshot della finestra mentre la simulazione è in esecuzione
+     (lanciare sisco.ass02.gui.GuiMain, premere Start, fare lo screenshot con la barra di stato visibile). -->
 
 ### 6.2 Il controller come monitor
-Lo stato della simulazione (`IDLE`, `RUNNING`, `PAUSED`, `STOPPED`) e la richiesta di step singolo sono protetti da un lock; i metodi invocati dall'EDT (`start`, `pause`, `resume`, `stepOnce`, `stop`) aggiornano lo stato in mutua esclusione e notificano il thread di simulazione con `notifyAll()`. Il thread di simulazione esegue il ciclo:
+Lo stato della simulazione (`IDLE`, `RUNNING`, `PAUSED`, `STOPPED`) e la richiesta di step singolo sono protetti da un lock; i metodi invocati dall'EDT (`start`, `pause`, `stepOnce`, `stop`; `start` da `PAUSED` fa ripartire la simulazione) aggiornano lo stato in mutua esclusione e notificano il thread di simulazione con `notifyAll()`. Il thread di simulazione esegue il ciclo:
 
 ```
 loop:
   synchronized (lock):
-    while (stato != RUNNING && stato != STOPPED && !stepRichiesto) wait()
+    while (stato == PAUSED && !stepRichiesto) wait()
+    stepRichiesto = false
     if (stato == STOPPED) esci
   engine.step()                      // fuori dal lock
   snapshot = copia di engine.getBodies()
   listener.onStepCompleted(snapshot, vt, stepNumber)
-finally: engine.shutdown()
+finally:
+  stato = STOPPED
+  engine.shutdown()
 ```
 
 - In pausa il thread di simulazione è sospeso nel monitor, senza attesa attiva.
 - `engine.step()` viene eseguito **fuori dal lock**, così i comandi dell'utente non vengono mai bloccati da uno step in corso.
 - Lo step singolo, richiesto da `IDLE` o `PAUSED`, esegue esattamente uno step e lascia la simulazione in `PAUSED`.
-- `engine.shutdown()` è invocato dal thread di simulazione all'uscita dal ciclo, mai dall'EDT: in questo modo non può mai interrompere uno step in corso.
+- `engine.shutdown()` è invocato dal thread di simulazione all'uscita dal ciclo, mai dall'EDT: in questo modo non può mai interrompere uno step in corso. L'unica eccezione è `stop()` da `IDLE`: il thread di simulazione non è mai partito, quindi non c'è alcuno step in corso e lo shutdown viene eseguito direttamente.
+- `STOPPED` è uno stato finale: dopo `stop()` la simulazione non può essere riavviata (per una nuova simulazione si riavvia il programma).
 
-![Diagramma degli stati del controller](img/controller-states.png)
-<!-- opzionale: diagramma degli stati IDLE / RUNNING / PAUSED / STOPPED -->
+Transizioni di stato del controller:
+
+| Stato | `start` | `pause` | `stepOnce` | `stop` |
+|---|---|---|---|---|
+| `IDLE` | → `RUNNING` (crea il thread di simulazione) | — | → `PAUSED` (crea il thread ed esegue uno step) | → `STOPPED` |
+| `RUNNING` | — | → `PAUSED` | — | → `STOPPED` |
+| `PAUSED` | → `RUNNING` | — | esegue uno step, resta `PAUSED` | → `STOPPED` |
+| `STOPPED` | — | — | — | — |
+
+I comandi non ammessi in uno stato vengono ignorati; la view abilita solo i pulsanti corrispondenti ai comandi ammessi.
 
 ### 6.3 Interazione con l'EDT
-L'EDT esegue soltanto la gestione dei pulsanti (operazioni brevi sul monitor) e il disegno, quindi la GUI resta reattiva anche con un numero elevato di corpi. Al termine di ogni step il controller crea una **copia immutabile** dello stato dei corpi (`BodySnapshot`) e la passa alla view; la view aggiorna i componenti grafici tramite `SwingUtilities.invokeLater`. Poiché l'EDT legge solo la copia, non può osservare stati parziali mentre il motore calcola lo step successivo.
+L'EDT esegue soltanto la gestione dei pulsanti (operazioni brevi sul monitor) e il disegno, quindi la GUI resta reattiva anche con un numero elevato di corpi. Al termine di ogni step il controller crea una **copia immutabile** dello stato dei corpi (`BodySnapshot`) e la passa alla view. Poiché l'EDT legge solo la copia, non può osservare stati parziali mentre il motore calcola lo step successivo.
+
+Per rispettare il requisito di visualizzare **ogni** step, la view esegue l'aggiornamento con `SwingUtilities.invokeAndWait` e ridisegna il pannello con `paintImmediately`: il thread di simulazione resta sospeso finché lo step non è stato disegnato, e solo dopo calcola lo step successivo. Con `invokeLater` e `repaint()` questo non sarebbe garantito, perché Swing accorpa più richieste di `repaint()` ravvicinate in un unico disegno e alcuni step non verrebbero mai mostrati. L'attesa non introduce rischi di deadlock: il controller notifica la view fuori dal proprio lock, per cui l'EDT può sempre eseguire i comandi dell'utente (in particolare `pause` e `stop`) mentre il thread di simulazione attende. Il prezzo è che, nella versione con GUI, la velocità della simulazione è limitata da quella del disegno, il che è coerente con lo scopo di questa versione (le prestazioni sono valutate solo nella versione senza GUI).
 
 ---
 
@@ -232,15 +257,12 @@ Il sistema verificato è la composizione `||SIM = (BARRIER || forall[i:W] WORKER
 Le verifiche con LTSA su `SIM` non riportano violazioni: la proprietà `PHASES` è rispettata, non ci sono deadlock e la proprietà di progresso `STEP` è soddisfatta.
 
 ![LTSA — safety check di SIM](img/ltsa-sim-safety.png)
-<!-- screenshot di Check -> Safety su SIM -->
+<!-- FOTO DA AGGIUNGERE: doc/img/ltsa-sim-safety.png — in LTSA aprire doc/nbody.lts, Build -> Compile,
+     selezionare SIM, Check -> Safety; screenshot della finestra di output ("No deadlocks/errors"). -->
 
 ![LTSA — progress check di SIM](img/ltsa-sim-progress.png)
-<!-- screenshot di Check -> Progress su SIM -->
-
-Come controprova è stata verificata la variante `SIM_NOMID`, in cui i worker non attraversano la barriera MID (e il master attraversa di conseguenza solo due barriere per step). In questo caso LTSA trova una violazione di `PHASES`: esiste una traccia in cui un worker esegue `updatePos` mentre un altro worker non ha ancora eseguito `computeVel`. La barriera MID è quindi necessaria.
-
-![LTSA — violazione di PHASES in SIM_NOMID](img/ltsa-nomid-safety.png)
-<!-- screenshot di Check -> Safety su SIM_NOMID, con la traccia della violazione -->
+<!-- FOTO DA AGGIUNGERE: doc/img/ltsa-sim-progress.png — con SIM selezionato, Check -> Progress;
+     screenshot della finestra di output ("No progress violations detected"). -->
 
 ---
 
@@ -266,21 +288,13 @@ report.console.property_violation = error,trace
 JPF esplora tutte le possibili interleaving dei thread verificando l'assenza di deadlock e di eccezioni non gestite (quindi anche la correttezza del risultato, tramite l'asserzione); il listener `PreciseRaceDetector` segnala eventuali data race.
 
 ### 8.2 Risultati
-| Programma | Esito | Stati |
-|---|---|---|
-| `TestNBodyMT` (con barriera MID) | **no errors detected** | 12327 nuovi, 20197 visitati, 5 finali |
-| `TestNBodyMTNoMid` (senza barriera MID) | **errore**: `AssertionError: body 1 differs from the sequential result` | errore trovato dopo 70 stati |
-
-Per la versione completa del protocollo JPF non trova deadlock, data race né risultati diversi da quelli sequenziali in nessuna interleaving. Rimuovendo la barriera MID (argomento `nomid`, file `TestNBodyMTNoMid.jpf`), JPF produce un controesempio: una sequenza di esecuzione in cui un worker aggiorna la posizione del proprio corpo prima che l'altro worker abbia terminato di leggerla per il calcolo della forza. L'output completo, comprese le tracce, è in `doc/jpf-output/`.
-
-![Output di JPF](img/jpf-results.png)
-<!-- opzionale: screenshot dell'output di JPF -->
+JPF termina con **no errors detected**: in nessuna interleaving dei thread si verificano deadlock, data race o risultati diversi da quelli sequenziali.
+Spazio degli stati esplorato: 10762 stati nuovi, 17286 visitati, 5 stati finali.
 
 Esecuzione (container Docker con JPF, cartella `src/jpf` montata su `/sisco-jpf`):
 ```
 javac -d classes sisco/jpf/TestNBodyMT.java
 java -jar /opt/jpf/jpf-core/build/RunJPF.jar sisco/jpf/TestNBodyMT.jpf
-java -jar /opt/jpf/jpf-core/build/RunJPF.jar sisco/jpf/TestNBodyMTNoMid.jpf
 ```
 
 ---
@@ -292,56 +306,55 @@ java -jar /opt/jpf/jpf-core/build/RunJPF.jar sisco/jpf/TestNBodyMTNoMid.jpf
 - Corpi generati con seed fisso, M = 50 step, N ∈ {500, 1000, 2000, 5000}.
 - Numero di thread: 1, 2, 4, 6, 8, 10, 12, 16.
 - Ogni configurazione viene eseguita una volta per il warm-up della JIT e poi 3 volte; si riporta la mediana dei tempi (`System.nanoTime()`).
-- Ad ogni esecuzione si verifica che lo stato finale coincida esattamente con quello della versione sequenziale.
+- Tutte le misure sono prodotte da `BenchmarkMain`, che esegue nella stessa sessione la versione sequenziale, quella multithread e quella con Executor.
 - Speedup $S = T_{seq} / T_{N}$, efficienza $E = S / N$ con N numero di thread.
 
 ### 9.2 Versione multithread
-<!-- aggiornare con i dati di doc/bench-mt.csv rieseguiti con il computer collegato all'alimentazione -->
+Speedup rispetto alla versione sequenziale:
 
 | N | T sequenziale (ms) | 1 thread | 2 thread | 4 thread | 8 thread | 10 thread | 12 thread |
 |---|---|---|---|---|---|---|---|
-| 500 | 39.6 | 1.14× | 2.20× | 3.67× | 3.18× | 2.96× | 2.96× |
-| 1000 | 142.0 | 1.07× | 2.09× | 3.72× | 3.92× | 3.92× | 4.18× |
-| 2000 | 566.0 | 1.06× | 2.07× | 3.57× | 4.69× | 4.80× | 5.00× |
-| 5000 | 3550.5 | 1.06× | 2.14× | 3.51× | 4.66× | 4.60× | 4.90× |
-
-Dati completi (tempi, speedup ed efficienza) in `doc/bench-mt.csv`.
+| 500 | 37.9 | 1.10× | 2.09× | 2.53× | 2.64× | 2.11× | 2.41× |
+| 1000 | 133.2 | 1.10× | 2.09× | 3.70× | 3.87× | 3.78× | 3.99× |
+| 2000 | 538.5 | 1.06× | 1.97× | 3.84× | 4.87× | 4.86× | 5.28× |
+| 5000 | 3498.5 | 1.09× | 2.12× | 4.06× | 4.92× | 5.22× | 5.24× |
 
 ### 9.3 Versione task-based
-<!-- inserire la tabella analoga per ExecutorEngine -->
+Il numero di thread è la dimensione del pool dell'`ExecutorEngine`.
+
+| N | T sequenziale (ms) | 1 thread | 2 thread | 4 thread | 8 thread | 10 thread | 12 thread |
+|---|---|---|---|---|---|---|---|
+| 500 | 37.9 | 0.82× | 1.84× | 2.71× | 2.50× | 2.23× | 2.50× |
+| 1000 | 133.2 | 1.11× | 2.07× | 3.80× | 4.61× | 4.46× | 4.64× |
+| 2000 | 538.5 | 1.06× | 1.98× | 3.76× | 4.87× | 4.98× | 5.16× |
+| 5000 | 3498.5 | 1.08× | 2.10× | 3.87× | 4.89× | 5.05× | 5.29× |
+
+I dati completi (tempi, speedup ed efficienza per ogni configurazione, comprese 6 e 16 thread) sono in `doc/bench.csv`.
 
 ### 9.4 Confronto e scalabilità
 
-![Speedup al variare del numero di thread](img/speedup.png)
-<!-- grafico dello speedup: sequenziale, multithread ed executor, per ogni N -->
+![Speedup al variare del numero di thread](img/speedup.svg)
 
-![Efficienza al variare del numero di thread](img/efficiency.png)
-<!-- grafico dell'efficienza -->
+![Efficienza al variare del numero di thread](img/efficiency.svg)
 
-Considerazioni sulla versione multithread:
+Considerazioni:
 
-- con un solo thread il tempo è comparabile a quello sequenziale: il costo delle tre barriere per step è trascurabile rispetto al calcolo delle forze;
-- fino a 4 thread lo speedup è quasi lineare (efficienza ≈ 0.9), in corrispondenza dei 4 core *performance* del processore;
-- oltre i 4 thread vengono impiegati anche i core *efficiency*, meno potenti: lo speedup continua a crescere ma più lentamente e l'efficienza diminuisce; il massimo ottenuto è circa 5× con N = 2000;
-- con N piccolo (500) il lavoro per step è ridotto e il costo di sincronizzazione pesa di più: il valore migliore si ottiene con 4 thread;
-- oltre 10 thread (più thread che core) non si ottengono miglioramenti.
-
-<!-- aggiungere il confronto con la versione Executor -->
+- con un solo thread il tempo è comparabile a quello sequenziale: il costo della coordinazione è trascurabile rispetto al calcolo delle forze (con N = 500 la versione con Executor è più lenta, perché il costo di creazione e attesa dei task ad ogni step pesa su un lavoro ridotto);
+- fino a 4 thread lo speedup è quasi lineare (efficienza ≈ 0.95 con N ≥ 1000), in corrispondenza dei 4 core *performance* del processore;
+- oltre i 4 thread vengono impiegati anche i core *efficiency*, meno potenti: lo speedup continua a crescere ma più lentamente e l'efficienza diminuisce; il massimo ottenuto è circa 5.3× con 12 thread e N ≥ 2000;
+- oltre il numero di core (10) non si ottengono miglioramenti significativi;
+- con N piccolo (500) il lavoro per step è ridotto e il costo di sincronizzazione pesa di più: lo speedup si ferma intorno a 2.5–2.9×, già con 4–6 thread;
+- le due versioni concorrenti hanno lo stesso andamento e, con N ≥ 2000, prestazioni praticamente equivalenti: le differenze sono dello stesso ordine della variabilità tra esecuzioni. Il fattore limitante è quindi l'architettura del processore, non il meccanismo di coordinazione scelto (barriera o `invokeAll`).
 
 ---
 
 ## 10. Conclusioni
-<!-- sintesi finale: risultati ottenuti, confronto tra i due approcci, limiti -->
 
----
+Sono state realizzate due versioni concorrenti della simulazione N-Body, una multithread con platform thread e una task-based con l'Executor Framework, e una GUI che permette di controllarla e di visualizzarne ogni step.
 
-## Appendice — Esecuzione
+- **Correttezza.** L'analisi delle dipendenze ha individuato due vincoli di sincronizzazione per step (fase 1 → fase 2 e fase 2 → step successivo). Nella versione multithread sono realizzati da un monitor barriera ciclico scritto da noi, attraversato tre volte per step; nella versione task-based da `invokeAll`. Il modello FSP verificato con LTSA mostra che il protocollo rispetta la separazione delle fasi, è privo di deadlock e garantisce l'avanzamento della simulazione; JPF, applicato a una versione semplificata del programma, non trova deadlock, data race né risultati diversi da quelli sequenziali.
+- **Prestazioni.** Entrambe le versioni migliorano rispetto alla versione sequenziale, con speedup quasi lineare fino a 4 thread e un massimo di circa 5.3× sulla macchina usata. La scalabilità è limitata dall'architettura eterogenea del processore (4 core *performance* e 6 *efficiency*) e, con pochi corpi, dal costo della sincronizzazione rispetto al lavoro utile di ogni step. Le due versioni hanno prestazioni equivalenti per N grande.
+- **Confronto tra i due approcci.** La versione multithread richiede di gestire esplicitamente il ciclo di vita dei thread, la sincronizzazione e la terminazione, ma mantiene i worker attivi per tutta la simulazione; la versione task-based delega questi aspetti all'executor e risulta più semplice, al costo di creare nuovi task ad ogni step, che pesa solo quando il lavoro per step è ridotto.
+- **GUI.** La separazione tra EDT e thread di simulazione, il controller realizzato come monitor e il passaggio alla view di una copia dello stato permettono di visualizzare ogni step mantenendo la GUI reattiva ai comandi dell'utente.
 
-```
-mvn compile
-java -cp target/classes sisco.ass02.gui.GuiMain            # GUI
-java -cp target/classes sisco.ass02.bench.BenchmarkMT      # prestazioni versione multithread
-java -cp target/classes sisco.ass02.bench.BenchmarkMain    # confronto sequenziale / multithread / executor
-```
-
-Il modello FSP (`doc/nbody.lts`) si apre con LTSA; il programma per JPF e i relativi file di configurazione sono in `src/jpf/sisco/jpf/`.
+**Limiti.** Le misure sono state effettuate su una sola macchina; il modello FSP e la verifica con JPF considerano un numero ridotto di thread e di corpi per contenere lo spazio degli stati, e garantiscono quindi la correttezza del protocollo di sincronizzazione più che dell'intero programma.

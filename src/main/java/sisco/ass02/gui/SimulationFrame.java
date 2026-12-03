@@ -1,4 +1,3 @@
-//fede
 package sisco.ass02.gui;
 
 import sisco.ass02.common.BodyView;
@@ -14,23 +13,25 @@ import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.lang.reflect.InvocationTargetException;
 import java.util.List;
-import java.util.Objects;
 
+/**
+ * Finestra della simulazione 
+ */
 public class SimulationFrame extends JFrame implements SimulationListener {
 
     private final BodiesPanel bodiesPanel = new BodiesPanel();
-    private final JLabel statusLabel = new JLabel("Stato: IDLE | Step: 0 | vt: 0.00");
+    private final JLabel statusLabel = new JLabel();
 
     private final JButton startBtn = new JButton("Start");
     private final JButton pauseBtn = new JButton("Pause");
-    private final JButton resumeBtn = new JButton("Resume");
     private final JButton stepBtn = new JButton("Step");
     private final JButton stopBtn = new JButton("Stop");
 
     private SimulationController controller;
-    private long lastStepNumber = 0;
-    private double lastVirtualTime = 0.0;
+    private long lastStepNumber;
+    private double lastVirtualTime;
 
     public SimulationFrame() {
         super("N-Body Simulation");
@@ -40,7 +41,6 @@ public class SimulationFrame extends JFrame implements SimulationListener {
         JPanel controls = new JPanel();
         controls.add(startBtn);
         controls.add(pauseBtn);
-        controls.add(resumeBtn);
         controls.add(stepBtn);
         controls.add(stopBtn);
 
@@ -51,94 +51,61 @@ public class SimulationFrame extends JFrame implements SimulationListener {
         setSize(800, 600);
         setLocationRelativeTo(null);
 
-        bindActions();
-        refreshControlsState(SimulationState.IDLE);
+        startBtn.addActionListener(e -> onCommand(() -> controller.start()));
+        pauseBtn.addActionListener(e -> onCommand(() -> controller.pause()));
+        stepBtn.addActionListener(e -> onCommand(() -> controller.stepOnce()));
+        stopBtn.addActionListener(e -> onCommand(() -> controller.stop()));
+        refreshControls(SimulationState.IDLE);
 
-        // Quando l'utente chiude la finestra, fermiamo ordinatamente il controller
+        // chiudendo la finestra fermo la simulazione
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                if (controller != null) {
-                    controller.stop();
-                }
+                onCommand(() -> controller.stop());
                 dispose();
             }
         });
     }
 
-    /**
-     * Collega il controller alla finestra dopo la creazione (o prima di mostrare la GUI).
-     */
     public void setController(SimulationController controller) {
-        this.controller = Objects.requireNonNull(controller);
-        refreshControlsState(controller.getState());
+        this.controller = controller;
+        refreshControls(controller.getState());
     }
 
-    private void bindActions() {
-        startBtn.addActionListener(e -> {
-            if (controller == null) return;
-            controller.start();
-            refreshControlsState(controller.getState());
-        });
-
-        pauseBtn.addActionListener(e -> {
-            if (controller == null) return;
-            controller.pause();
-            refreshControlsState(controller.getState());
-        });
-
-        resumeBtn.addActionListener(e -> {
-            if (controller == null) return;
-            controller.resume();
-            refreshControlsState(controller.getState());
-        });
-
-        stepBtn.addActionListener(e -> {
-            if (controller == null) return;
-            controller.stepOnce();
-            refreshControlsState(controller.getState());
-        });
-
-        stopBtn.addActionListener(e -> {
-            if (controller == null) return;
-            controller.stop();
-            refreshControlsState(controller.getState());
-        });
+    private void onCommand(Runnable command) {
+        if (controller != null) {
+            command.run();
+            refreshControls(controller.getState());
+        }
     }
 
-    /**
-     * Aggiorna abilitazione pulsanti e testo di stato sullo stato corrente della simulazione.
-     */
-    private void refreshControlsState(SimulationState state) {
-        boolean isIdle = state == SimulationState.IDLE;
-        boolean isRunning = state == SimulationState.RUNNING;
-        boolean isPaused = state == SimulationState.PAUSED;
-        boolean isStopped = state == SimulationState.STOPPED;
+    // abilito solo i pulsanti che hanno senso nello stato corrente
+    private void refreshControls(SimulationState state) {
+        startBtn.setEnabled(state == SimulationState.IDLE || state == SimulationState.PAUSED);
+        pauseBtn.setEnabled(state == SimulationState.RUNNING);
+        stepBtn.setEnabled(state == SimulationState.IDLE || state == SimulationState.PAUSED);
+        stopBtn.setEnabled(state != SimulationState.STOPPED);
 
-        startBtn.setEnabled(isIdle && !isStopped);
-        pauseBtn.setEnabled(isRunning);
-        resumeBtn.setEnabled(isPaused);
-        stepBtn.setEnabled(isIdle || isPaused);
-        stopBtn.setEnabled(!isStopped);
-
-        statusLabel.setText(String.format(
-                "Stato: %s | Step: %d | vt: %.3f",
-                state, lastStepNumber, lastVirtualTime
-        ));
+        statusLabel.setText(String.format("Stato: %s | Step: %d | vt: %.3f",
+                state, lastStepNumber, lastVirtualTime));
     }
 
     @Override
     public void onStepCompleted(List<? extends BodyView> bodies, double virtualTime, long stepNumber) {
-        // Eseguito sul thread di simulazione: portiamo l'aggiornamento grafico sull'EDT.
-        SwingUtilities.invokeLater(() -> {
-            this.lastStepNumber = stepNumber;
-            this.lastVirtualTime = virtualTime;
-            bodiesPanel.updateBodies(bodies);
-
-            SimulationState currentState = (controller != null)
-                    ? controller.getState()
-                    : SimulationState.RUNNING;
-            refreshControlsState(currentState);
-        });
+        // chiamato dal thread della simulazione: invokeAndWait + paintImmediately fanno
+        // aspettare che lo step sia disegnato prima del successivo, così si vede ogni step
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                lastStepNumber = stepNumber;
+                lastVirtualTime = virtualTime;
+                bodiesPanel.updateBodies(bodies);
+                bodiesPanel.paintImmediately(0, 0, bodiesPanel.getWidth(), bodiesPanel.getHeight());
+                refreshControls(controller.getState());
+            });
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (InvocationTargetException e) {
+            throw new IllegalStateException("errore durante il disegno dello step", e.getCause());
+        }
     }
 }

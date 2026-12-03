@@ -1,4 +1,4 @@
-package sisco.ass02.n_body_seq;
+package sisco.ass02.common.n_body_seq;
 
 import sisco.ass02.common.BodyView;
 
@@ -20,6 +20,7 @@ public class Body implements BodyView {
         this.mass = mass;
     }
     
+    @Override
     public double getMass() {
     	return mass;
     }
@@ -32,18 +33,22 @@ public class Body implements BodyView {
         return vel;
     }
     
+    @Override
     public double getX() {
     	return pos.getX();
     }
 
+    @Override
     public double getY() {
     	return pos.getY();
     }
 
+    @Override
     public double getVx() {
     	return vel.getX();
     }
 
+    @Override
     public double getVy() {
     	return vel.getY();
     }

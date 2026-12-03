@@ -1,11 +1,10 @@
-//fede
 package sisco.ass02.exec;
 
 import sisco.ass02.common.BodyView;
 import sisco.ass02.common.SimulationEngine;
-import sisco.ass02.n_body_seq.Body;
-import sisco.ass02.n_body_seq.NBodySimulation;
-import sisco.ass02.n_body_seq.V2d;
+import sisco.ass02.common.n_body_seq.Body;
+import sisco.ass02.common.n_body_seq.NBodySimulation;
+import sisco.ass02.common.n_body_seq.V2d;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +15,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+/**
+ * Motore task-based: a ogni step la fase 1 (velocità) viene divisa in task
+ * eseguiti da un pool fisso di thread; la fase 2 (posizioni) la fa il chiamante.
+ */
 public class ExecutorEngine implements SimulationEngine {
 
     private final List<Body> bodies;
@@ -24,102 +27,64 @@ public class ExecutorEngine implements SimulationEngine {
     private final ExecutorService executor;
     private double virtualTime;
 
-    /**
-     * Stessa firma di MultiThreadedEngine: i corpi arrivano gia' creati
-     * (NBodySimulation.initRandom(n, seed) + getBodies()), cosi' entrambi i motori
-     * partono dagli stessi dati.
-     */
     public ExecutorEngine(List<Body> bodies, double dt, int numThreads) {
         this.bodies = bodies;
         this.dt = dt;
         this.numThreads = Math.max(1, numThreads);
         this.executor = Executors.newFixedThreadPool(this.numThreads);
-        this.virtualTime = 0.0;
     }
 
     @Override
     public void step() throws InterruptedException {
-        int n = bodies.size();
-        if (n == 0) {
-            virtualTime += dt;
-            return;
-        }
+        if (!bodies.isEmpty()) {
+            // fase 1: invokeAll ritorna quando tutti i task sono finiti (fa da barriera)
+            List<Future<Void>> futures = executor.invokeAll(createVelocityTasks());
+            checkErrors(futures);
 
-        // Fase 1: calcoliamo forze, accelerazioni e nuove velocita' in parallelo.
-        // Tutti i task leggono le posizioni dello step corrente senza modificarle.
-        List<Callable<Void>> velocityTasks = createVelocityTasks(n);
-        List<Future<Void>> futures;
-        try {
-            futures = executor.invokeAll(velocityTasks);
-        } catch (InterruptedException e) {
-            // Se il thread chiamante viene interrotto durante l'attesa, rilanciamo
-            Thread.currentThread().interrupt();
-            throw e;
-        }
-
-        // Verifichiamo che nessun task sia fallito con un'eccezione
-        for (Future<Void> future : futures) {
-            try {
-                future.get();
-            } catch (ExecutionException e) {
-                // Cancelliamo gli altri task ancora in esecuzione/coda per pulizia
-                cancelRemaining(futures);
-                Throwable cause = e.getCause();
-                if (cause instanceof RuntimeException re) {
-                    throw re;
-                }
-                throw new IllegalStateException("Errore durante il calcolo dello step N-Body", cause);
+            // fase 2: tutte le velocità sono aggiornate, posso spostare i corpi
+            for (Body b : bodies) {
+                b.updatePos(dt);
             }
         }
-
-        // Fase 2: tutte le velocita' dello step corrente sono aggiornate.
-        // Ora possiamo aggiornare le posizioni di tutti i corpi in sicurezza
-        // e far avanzare il tempo virtuale.
-        for (int i = 0; i < n; i++) {
-            bodies.get(i).updatePos(dt);
-        }
-
         virtualTime += dt;
     }
 
-    /**
-     * Suddivide i corpi in blocchi contigui per ridurre l'overhead di scheduling
-     * rispetto alla creazione di un task per ogni singolo corpo.
-     */
-    private List<Callable<Void>> createVelocityTasks(int numBodies) {
-        int tasksCount = Math.min(numThreads, numBodies);
-        int baseChunkSize = numBodies / tasksCount;
-        int remainder = numBodies % tasksCount;
+    // divido i corpi in blocchi, un task per blocco e non un task per corpo
+    private List<Callable<Void>> createVelocityTasks() {
+        int nBodies = bodies.size();
+        int nTasks = Math.min(numThreads, nBodies);
+        int chunk = nBodies / nTasks;
+        int remainder = nBodies % nTasks;
 
-        List<Callable<Void>> tasks = new ArrayList<>(tasksCount);
-        int start = 0;
-
-        for (int t = 0; t < tasksCount; t++) {
-            // I primi 'remainder' task ricevono un corpo in piu' per bilanciare il carico
-            int end = start + baseChunkSize + (t < remainder ? 1 : 0);
-            final int fromIndex = start;
-            final int toIndex = end;
-
-            tasks.add(() -> {
-                for (int i = fromIndex; i < toIndex; i++) {
-                    Body body = bodies.get(i);
-                    V2d totalForce = NBodySimulation.computeTotalGForceOnBody(body, bodies);
-                    V2d acc = new V2d(totalForce).scalarMul(1.0 / body.getMass());
-                    body.updateVelocity(acc, dt);
-                }
-                return null;
-            });
-
-            start = end;
+        List<Callable<Void>> tasks = new ArrayList<>(nTasks);
+        int from = 0;
+        for (int t = 0; t < nTasks; t++) {
+            int to = from + chunk + (t < remainder ? 1 : 0);
+            tasks.add(velocityTask(from, to));
+            from = to;
         }
-
         return tasks;
     }
 
-    private void cancelRemaining(List<Future<Void>> futures) {
+    private Callable<Void> velocityTask(int from, int to) {
+        return () -> {
+            for (int i = from; i < to; i++) {
+                Body b = bodies.get(i);
+                V2d totalForce = NBodySimulation.computeTotalGForceOnBody(b, bodies);
+                V2d acc = new V2d(totalForce).scalarMul(1.0 / b.getMass());
+                b.updateVelocity(acc, dt);
+            }
+            return null;
+        };
+    }
+
+    // se un task è fallito rilancio la sua eccezione nel thread chiamante
+    private void checkErrors(List<Future<Void>> futures) throws InterruptedException {
         for (Future<Void> f : futures) {
-            if (!f.isDone()) {
-                f.cancel(true);
+            try {
+                f.get();
+            } catch (ExecutionException e) {
+                throw new IllegalStateException("errore nel calcolo dello step", e.getCause());
             }
         }
     }
@@ -133,7 +98,6 @@ public class ExecutorEngine implements SimulationEngine {
 
     @Override
     public List<? extends BodyView> getBodies() {
-        // Vista in sola lettura sui corpi reali; la copia per la GUI e' a carico del controller.
         return Collections.unmodifiableList(bodies);
     }
 

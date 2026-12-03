@@ -2,15 +2,16 @@ package sisco.ass02.mt;
 
 import java.util.List;
 
-import sisco.ass02.n_body_seq.Body;
-import sisco.ass02.n_body_seq.NBodySimulation;
-import sisco.ass02.n_body_seq.V2d;
+import sisco.ass02.common.n_body_seq.Body;
+import sisco.ass02.common.n_body_seq.NBodySimulation;
+import sisco.ass02.common.n_body_seq.V2d;
 
 /**
+ * Worker: aggiorna i corpi del suo blocco [from, to).
  * Ogni step ha due fasi separate da una barriera:
  *  1. calcola la nuova velocità (legge le posizioni di TUTTI i corpi)
  *  2. aggiorna la posizione
- * comunica con gli altri solo tramite la barriera e termina quando viene interrotto
+ * Comunica con gli altri solo tramite la barriera e termina quando viene interrotto.
  */
 class Worker extends Thread {
 
@@ -35,7 +36,7 @@ class Worker extends Thread {
 				// START: aspetto che il master chieda un nuovo step
 				barrier.hitAndWaitAll();
 
-				// fase 1 velocità
+				// fase 1: velocità
 				for (int i = from; i < to; i++) {
 					Body b = bodies.get(i);
 					V2d totalForce = NBodySimulation.computeTotalGForceOnBody(b, bodies);
@@ -47,7 +48,7 @@ class Worker extends Thread {
 				// altrimenti sposterei corpi che altri stanno ancora leggendo
 				barrier.hitAndWaitAll();
 
-				// fase 2 nuove posizioni
+				// fase 2: posizioni
 				for (int i = from; i < to; i++) {
 					bodies.get(i).updatePos(dt);
 				}

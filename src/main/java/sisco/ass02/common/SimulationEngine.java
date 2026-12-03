@@ -3,8 +3,8 @@ package sisco.ass02.common;
 import java.util.List;
 
 /**
- * Motore di simulazione
- * */
+ * Motore di simulazione(interfaccia comune alla versione multithread e a quella con Executor)
+ */
 public interface SimulationEngine {
 
     /** Esegue un singolo step */
@@ -14,8 +14,8 @@ public interface SimulationEngine {
     void runSteps(int steps) throws InterruptedException;
 
     /**
-     * Stato attuale (vista in sola lettura sui corpi veri, non una copia).
-     * Va letto tra uno step e l'altro; per la GUI serve una copia (la fa il controller)
+     * Vista in sola lettura sui corpi veri.
+     * Va letta tra uno step e l'altro; per la GUI serve una copia.
      */
     List<? extends BodyView> getBodies();
 
@@ -23,10 +23,8 @@ public interface SimulationEngine {
     double getVirtualTime();
 
     /**
-     * Libera le risorse.
-     * Va chiamato dallo stesso thread che chiama step(), quando non c'è uno step
-     * in corso (es. il thread del controller, all'uscita dal suo loop).
-     * Dopo shutdown() non si può più chiamare step().
+     * Libera le risorse, va chiamato dallo stesso thread che chiama step(), quando non c'è uno step in corso.
+     *  Dopo shutdown() non si può più chiamare step().
      */
     void shutdown();
 }

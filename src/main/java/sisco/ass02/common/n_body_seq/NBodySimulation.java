@@ -1,4 +1,4 @@
-package sisco.ass02.n_body_seq;
+package sisco.ass02.common.n_body_seq;
 
 import java.util.*;
 
@@ -55,7 +55,7 @@ public class NBodySimulation {
 		/* init virtual time */
 
 		vt = 0;
-		dt = 0.01;  
+		dt = 0.01;  // come nel README
 
 		long iter = 0;
 

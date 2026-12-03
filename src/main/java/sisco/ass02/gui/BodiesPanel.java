@@ -1,4 +1,3 @@
-//fede
 package sisco.ass02.gui;
 
 import sisco.ass02.common.BodyView;
@@ -11,6 +10,9 @@ import java.awt.RenderingHints;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Pannello che disegna i corpi (lo spazio [-1, 1] x [-1, 1] scalato sulla finestra).
+ */
 public class BodiesPanel extends JPanel {
 
     private List<? extends BodyView> bodies = Collections.emptyList();
@@ -38,8 +40,7 @@ public class BodiesPanel extends JPanel {
                 return;
             }
 
-            // Centro del pannello e fattore di scala uniforme per mappare [-1.0, 1.0]
-            // senza deformare le proporzioni se la finestra viene ridimensionata.
+            // stessa scala su x e y, così le proporzioni restano giuste ridimensionando
             double centerX = width / 2.0;
             double centerY = height / 2.0;
             double scale = Math.min(width, height) / 2.0 * 0.9; // 0.9 lascia un piccolo margine
@@ -48,11 +49,11 @@ public class BodiesPanel extends JPanel {
 
             for (BodyView body : bodies) {
                 double screenX = centerX + body.getX() * scale;
-                // In Swing l'asse Y cresce verso il basso, quindi invertiamo il segno di Y
+                // fatto cosi perchè in swing l'asse y cresce verso il basso
                 double screenY = centerY - body.getY() * scale;
 
-                // Raggio visivo minimo leggibile, leggermente influenzato dalla massa
-                int radius = Math.max(2, Math.min(8, (int) Math.round(2.0 + Math.sqrt(Math.max(0.0, body.getMass())))));
+                // raggio tra 2 e 8 pixel, cresce un po' con la massa
+                int radius = Math.max(2, Math.min(8, (int) Math.round(2.0 + Math.sqrt(body.getMass()))));
                 int drawX = (int) Math.round(screenX - radius);
                 int drawY = (int) Math.round(screenY - radius);
 

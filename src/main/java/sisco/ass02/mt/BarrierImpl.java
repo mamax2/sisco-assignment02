@@ -1,10 +1,9 @@
 package sisco.ass02.mt;
 
 /**
- * La stessa barriera viene usata più volte, quindi teniamo il numero del
- * ciclo, ogni thread aspetta che finisca il giro in cui è
- * arrivato. Così un thread veloce che rientra subito nella barriera non
- * si confonde con quelli del giro precedente.
+ * La stessa barriera viene usata più volte, quindi teniamo il numero del giro:
+ * ogni thread aspetta che finisca il giro in cui è arrivato. Così un thread veloce
+ * che rientra subito nella barriera non si confonde con quelli del giro precedente.
  */
 public class BarrierImpl implements Barrier {
 
@@ -14,8 +13,6 @@ public class BarrierImpl implements Barrier {
 
 	public BarrierImpl(int nParticipants) {
 		this.nParticipants = nParticipants;
-		this.nArrived = 0;
-		this.generation = 0;
 	}
 
 	@Override
@@ -28,7 +25,7 @@ public class BarrierImpl implements Barrier {
 			generation++;
 			notifyAll();
 		} else {
-			// aspetto che il mio giro finisca.
+			// aspetto che il mio giro finisca (while: al risveglio ricontrollo la condizione)
 			while (myGen == generation) {
 				wait();
 			}

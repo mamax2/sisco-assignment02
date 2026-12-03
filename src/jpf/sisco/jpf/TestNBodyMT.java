@@ -8,8 +8,6 @@ package sisco.jpf;
  * - i worker fanno un numero fisso di step (niente interrupt), poi terminano
  * - alla fine il risultato viene confrontato con il calcolo sequenziale:
  *   se è diverso viene lanciato un AssertionError, che JPF segnala come errore
- *
- * Con l'argomento "nomid" si toglie la barriera MID: JPF deve trovare la race.
  */
 public class TestNBodyMT {
 
@@ -22,9 +20,6 @@ public class TestNBodyMT {
 	/* stato dei corpi (condiviso tra i thread) */
 	static double[] x, y, vx, vy, m;
 
-	static boolean useMid = true;
-
-	/* --- barriera: copia identica di sisco.ass02.mt.BarrierImpl --- */
 
 	static class BarrierImpl {
 		private final int nParticipants;
@@ -52,7 +47,6 @@ public class TestNBodyMT {
 		}
 	}
 
-	/* --- fisica semplificata --- */
 
 	static void init() {
 		x  = new double[] { -0.3, 0.3 };
@@ -85,7 +79,6 @@ public class TestNBodyMT {
 		y[i] += vy[i] * DT;
 	}
 
-	/* --- worker: aggiorna i corpi in [from, to) --- */
 
 	static class Worker extends Thread {
 		private final int from, to;
@@ -104,9 +97,7 @@ public class TestNBodyMT {
 					for (int i = from; i < to; i++) {
 						updateVelocity(i);
 					}
-					if (useMid) {
-						barrier.hitAndWaitAll();             // MID
-					}
+					barrier.hitAndWaitAll();                 // MID
 					for (int i = from; i < to; i++) {
 						updatePos(i);
 					}
@@ -118,9 +109,7 @@ public class TestNBodyMT {
 	}
 
 	public static void main(String[] args) throws Exception {
-		useMid = !(args.length > 0 && args[0].equals("nomid"));
-
-		/* risultato atteso: versione sequenziale */
+		/* risultato atteso della versione sequenziale */
 		init();
 		for (int s = 0; s < N_STEPS; s++) {
 			for (int i = 0; i < N_BODIES; i++) {
@@ -133,7 +122,7 @@ public class TestNBodyMT {
 		double[] expX = x.clone();
 		double[] expY = y.clone();
 
-		/* versione concorrente: il main fa da master */
+		/* versione concorrente in cui il main fa da master */
 		init();
 		BarrierImpl barrier = new BarrierImpl(N_WORKERS + 1);
 		Worker[] workers = new Worker[N_WORKERS];
@@ -146,16 +135,13 @@ public class TestNBodyMT {
 		}
 		for (int s = 0; s < N_STEPS; s++) {
 			barrier.hitAndWaitAll();                         // START
-			if (useMid) {
-				barrier.hitAndWaitAll();                     // MID
-			}
+			barrier.hitAndWaitAll();                         // MID
 			barrier.hitAndWaitAll();                         // END
 		}
 		for (Worker w : workers) {
 			w.join();
 		}
 
-		/* proprietà: stesso risultato del sequenziale */
 		for (int i = 0; i < N_BODIES; i++) {
 			if (x[i] != expX[i] || y[i] != expY[i]) {
 				throw new AssertionError("body " + i + " differs from the sequential result");

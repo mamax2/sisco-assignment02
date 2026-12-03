@@ -1,4 +1,3 @@
-//fede
 package sisco.ass02.common;
 
 import java.util.List;

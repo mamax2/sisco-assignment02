@@ -1,8 +1,0 @@
-target = sisco.jpf.TestNBodyMT
-target.args = nomid
-
-classpath = /sisco-jpf/classes
-
-listener = gov.nasa.jpf.listener.PreciseRaceDetector
-
-report.console.property_violation = error,trace

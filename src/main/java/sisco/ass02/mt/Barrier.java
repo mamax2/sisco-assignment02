@@ -1,8 +1,7 @@
 package sisco.ass02.mt;
 
 /**
- * Barriera per chi chiama hitAndWaitAll() si blocca finché non sono arrivati
- * alla barriera tutti i partecipanti.
+ * chi chiama hitAndWaitAll() si blocca finché non sono arrivati tutti i partecipanti.
  */
 public interface Barrier {
 

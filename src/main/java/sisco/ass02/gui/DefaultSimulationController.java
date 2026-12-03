@@ -1,4 +1,3 @@
-//fede
 package sisco.ass02.gui;
 
 import sisco.ass02.common.BodyView;
@@ -8,72 +7,48 @@ import sisco.ass02.common.SimulationListener;
 import sisco.ass02.common.SimulationState;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
+/**
+ * Controller (monitor): i comandi arrivano dall'EDT, cambiano lo stato sotto lock e
+ * svegliano il thread della simulazione, che è l'unico a chiamare engine.step().
+ */
 public class DefaultSimulationController implements SimulationController {
 
     private final SimulationEngine engine;
     private final SimulationListener listener;
     private final Object lock = new Object();
 
-    private volatile SimulationState state = SimulationState.IDLE;
-    private boolean stepRequested = false;
-    private long stepNumber = 0;
-    private Thread workerThread;
+    private volatile SimulationState state = SimulationState.IDLE;   // volatile: getState() è senza lock
+    private boolean stepRequested;
+    private long stepNumber;   // usato solo dal thread della simulazione
 
-    /**
-     * Snapshot immutabile di un singolo corpo per isolare la GUI
-     * dalle mutazioni interne del motore negli step successivi.
-     */
+    // la GUI non vede le modifiche degli step successivi
     private record BodySnapshot(double x, double y, double vx, double vy, double mass) implements BodyView {
-        static BodySnapshot from(BodyView b) {
+        static BodySnapshot of(BodyView b) {
             return new BodySnapshot(b.getX(), b.getY(), b.getVx(), b.getVy(), b.getMass());
         }
 
-        @Override
-        public double getX() {
-            return x;
-        }
-
-        @Override
-        public double getY() {
-            return y;
-        }
-
-        @Override
-        public double getVx() {
-            return vx;
-        }
-
-        @Override
-        public double getVy() {
-            return vy;
-        }
-
-        @Override
-        public double getMass() {
-            return mass;
-        }
+        @Override public double getX() { return x; }
+        @Override public double getY() { return y; }
+        @Override public double getVx() { return vx; }
+        @Override public double getVy() { return vy; }
+        @Override public double getMass() { return mass; }
     }
 
     public DefaultSimulationController(SimulationEngine engine, SimulationListener listener) {
-        this.engine = Objects.requireNonNull(engine);
-        this.listener = Objects.requireNonNull(listener);
+        this.engine = engine;
+        this.listener = listener;
     }
 
     @Override
     public void start() {
         synchronized (lock) {
-            if (state == SimulationState.STOPPED) {
-                return;
-            }
-            if (workerThread == null) {
+            if (state == SimulationState.IDLE) {
                 state = SimulationState.RUNNING;
-                workerThread = new Thread(this::runLoop, "simulation-loop-thread");
-                workerThread.start();
-            } else {
+                startLoopThread();
+            } else if (state == SimulationState.PAUSED) {
+                // ripartenza dopo una pausa
                 state = SimulationState.RUNNING;
                 lock.notifyAll();
             }
@@ -85,17 +60,6 @@ public class DefaultSimulationController implements SimulationController {
         synchronized (lock) {
             if (state == SimulationState.RUNNING) {
                 state = SimulationState.PAUSED;
-                lock.notifyAll();
-            }
-        }
-    }
-
-    @Override
-    public void resume() {
-        synchronized (lock) {
-            if (state == SimulationState.PAUSED) {
-                state = SimulationState.RUNNING;
-                lock.notifyAll();
             }
         }
     }
@@ -103,29 +67,26 @@ public class DefaultSimulationController implements SimulationController {
     @Override
     public void stepOnce() {
         synchronized (lock) {
-            if (state == SimulationState.STOPPED || state == SimulationState.RUNNING) {
-                return;
-            }
-            // Se il thread del loop non è ancora stato creato (es. click su Step da IDLE),
-            // lo avviamo in stato PAUSED cosi' esegue solo lo step richiesto e poi attende.
-            if (workerThread == null) {
+            if (state == SimulationState.IDLE) {
+                // primo comando è Step: avvio il thread in pausa, farà solo questo step
                 state = SimulationState.PAUSED;
-                workerThread = new Thread(this::runLoop, "simulation-loop-thread");
-                workerThread.start();
+                startLoopThread();
             }
-            stepRequested = true;
-            lock.notifyAll();
+            if (state == SimulationState.PAUSED) {
+                stepRequested = true;
+                lock.notifyAll();
+            }
         }
     }
 
     @Override
     public void stop() {
         synchronized (lock) {
-            if (state == SimulationState.STOPPED) {
-                return;
+            if (state == SimulationState.IDLE) {
+                // il loop non è mai partito: nessuno step in corso, libero io le risorse
+                engine.shutdown();
             }
             state = SimulationState.STOPPED;
-            stepRequested = false;
             lock.notifyAll();
         }
     }
@@ -135,69 +96,44 @@ public class DefaultSimulationController implements SimulationController {
         return state;
     }
 
+    private void startLoopThread() {
+        new Thread(this::runLoop, "simulation-loop-thread").start();
+    }
+
     private void runLoop() {
         try {
-            while (true) {
-                boolean shouldExecuteStep = false;
-                boolean wasSingleStep = false;
-
-                synchronized (lock) {
-                    while (state != SimulationState.STOPPED
-                            && state != SimulationState.RUNNING
-                            && !stepRequested) {
-                        lock.wait();
-                    }
-
-                    if (state == SimulationState.STOPPED) {
-                        break;
-                    }
-
-                    if (state == SimulationState.RUNNING) {
-                        shouldExecuteStep = true;
-                    } else if (stepRequested) {
-                        shouldExecuteStep = true;
-                        wasSingleStep = true;
-                        stepRequested = false;
-                    }
-                }
-
-                if (shouldExecuteStep) {
-                    engine.step();
-
-                    long completedStep;
-                    List<BodyView> snapshot;
-                    synchronized (lock) {
-                        stepNumber++;
-                        completedStep = stepNumber;
-                        snapshot = createSnapshot(engine.getBodies());
-
-                        // Se era uno step singolo mentre eravamo in PAUSED (o IDLE),
-                        // restiamo in PAUSED in attesa del prossimo comando.
-                        if (wasSingleStep && state != SimulationState.RUNNING && state != SimulationState.STOPPED) {
-                            state = SimulationState.PAUSED;
-                        }
-                    }
-
-                    listener.onStepCompleted(snapshot, engine.getVirtualTime(), completedStep);
-                }
+            while (waitForNextStep()) {
+                engine.step();   // fuori dal lock: l'EDT può sempre dare comandi
+                stepNumber++;
+                listener.onStepCompleted(createSnapshot(engine.getBodies()), engine.getVirtualTime(), stepNumber);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        } finally {
             synchronized (lock) {
                 state = SimulationState.STOPPED;
             }
-        } finally {
-            // engine.shutdown() viene chiamato dal thread del loop all'uscita,
-            // mai dall'EDT mentre uno step potrebbe essere in esecuzione.
+            // shutdown dal thread del loop, mai dall'EDT mentre uno step è in corso
             engine.shutdown();
         }
     }
 
-    private List<BodyView> createSnapshot(List<? extends BodyView> currentBodies) {
-        List<BodyView> copy = new ArrayList<>(currentBodies.size());
-        for (BodyView b : currentBodies) {
-            copy.add(BodySnapshot.from(b));
+    // aspetto che ci sia uno step da fare; false se la simulazione è stata fermata
+    private boolean waitForNextStep() throws InterruptedException {
+        synchronized (lock) {
+            while (state == SimulationState.PAUSED && !stepRequested) {
+                lock.wait();
+            }
+            stepRequested = false;
+            return state != SimulationState.STOPPED;
         }
-        return Collections.unmodifiableList(copy);
+    }
+
+    private List<BodyView> createSnapshot(List<? extends BodyView> bodies) {
+        List<BodyView> copy = new ArrayList<>(bodies.size());
+        for (BodyView b : bodies) {
+            copy.add(BodySnapshot.of(b));
+        }
+        return List.copyOf(copy);
     }
 }

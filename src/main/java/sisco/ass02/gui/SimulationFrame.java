@@ -81,9 +81,10 @@ public class SimulationFrame extends JFrame implements SimulationListener {
 
     // abilito solo i pulsanti che hanno senso nello stato corrente
     private void refreshControls(SimulationState state) {
-        startBtn.setEnabled(state == SimulationState.IDLE || state == SimulationState.PAUSED);
+        boolean notRunning = state == SimulationState.IDLE || state == SimulationState.PAUSED;
+        startBtn.setEnabled(notRunning);
         pauseBtn.setEnabled(state == SimulationState.RUNNING);
-        stepBtn.setEnabled(state == SimulationState.IDLE || state == SimulationState.PAUSED);
+        stepBtn.setEnabled(notRunning);
         stopBtn.setEnabled(state != SimulationState.STOPPED);
 
         statusLabel.setText(String.format("Stato: %s | Step: %d | vt: %.3f",

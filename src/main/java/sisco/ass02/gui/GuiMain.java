@@ -21,6 +21,9 @@ public class GuiMain {
                 SimulationConfig.DEFAULT_THREADS
         );
 
+        System.out.println("[main] simulazione con GUI: " + SimulationConfig.DEFAULT_BODIES + " corpi, "
+                + SimulationConfig.DEFAULT_THREADS + " thread, dt = " + SimulationConfig.DEFAULT_DT);
+
         SwingUtilities.invokeLater(() -> {
             SimulationFrame frame = new SimulationFrame();
             DefaultSimulationController controller = new DefaultSimulationController(engine, frame);

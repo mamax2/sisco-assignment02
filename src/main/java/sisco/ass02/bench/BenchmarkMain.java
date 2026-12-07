@@ -37,17 +37,25 @@ public class BenchmarkMain {
 		System.out.println("version,N,threads,ms,speedup,efficiency");
 
 		for (int n : N_BODIES) {
+			log("N = " + n + ": sequenziale");
 			double seqMs = measure(() -> runSequential(n));
 			print("seq", n, 0, seqMs, seqMs);
 
 			for (int t : N_THREADS) {
 				int nThreads = t;
+				log("N = " + n + ": multithread ed executor con " + t + " thread");
 				print("mt", n, t, measure(() -> runEngine(n, (bodies, dt) ->
 						new MultiThreadedEngine(bodies, dt, nThreads))), seqMs);
 				print("exec", n, t, measure(() -> runEngine(n, (bodies, dt) ->
 						new ExecutorEngine(bodies, dt, nThreads))), seqMs);
 			}
 		}
+		log("finito");
+	}
+
+	// avanzamento su System.err, così il CSV su System.out resta pulito
+	static void log(String msg) {
+		System.err.println("[bench] " + msg);
 	}
 
 	// un giro di warm-up per il JIT, poi la mediana di REPETITIONS esecuzioni (in ms)

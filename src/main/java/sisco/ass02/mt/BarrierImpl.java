@@ -9,7 +9,7 @@ public class BarrierImpl implements Barrier {
 
 	private final int nParticipants;   // quanti thread devono arrivare
 	private int nArrived;              // quanti sono arrivati in questo giro
-	private int generation;            // numero del giro corrente
+	private int lap;            // numero del giro corrente
 
 	public BarrierImpl(int nParticipants) {
 		this.nParticipants = nParticipants;
@@ -17,16 +17,16 @@ public class BarrierImpl implements Barrier {
 
 	@Override
 	public synchronized void hitAndWaitAll() throws InterruptedException {
-		int myGen = generation;
+		int myLap = lap;
 		nArrived++;
 		if (nArrived == nParticipants) {
 			// sono l'ultimo: azzero, passo al giro dopo e sveglio tutti
 			nArrived = 0;
-			generation++;
+			lap++;
 			notifyAll();
 		} else {
 			// aspetto che il mio giro finisca (while: al risveglio ricontrollo la condizione)
-			while (myGen == generation) {
+			while (myLap == lap) {
 				wait();
 			}
 		}

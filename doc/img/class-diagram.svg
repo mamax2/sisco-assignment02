@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" font-family="Helvetica, Arial, sans-serif">
+<rect width="1600" height="1060" fill="#ffffff"/>
+<defs>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+  <path d="M1 1 L11 6 L1 11 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.1"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+  <path d="M1 1 L11 6 L1 11" fill="none" stroke="#1f2328" stroke-width="1.1"/></marker>
+<marker id="diamond" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+  <path d="M1 5 L8 1 L15 5 L8 9 Z" fill="#1f2328"/></marker>
+</defs>
+<path d="M20 52 V30 H229 V52" fill="#f6f8fa" stroke="#8c959f"/>
+<rect x="20" y="52" width="310" height="268" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="30" y="46" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#57606a">common.n_body_seq (fornito)</text>
+<path d="M360 52 V30 H422 V52" fill="#f6f8fa" stroke="#8c959f"/>
+<rect x="360" y="52" width="1220" height="268" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="370" y="46" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#57606a">common</text>
+<path d="M20 367 V345 H54 V367" fill="#f6f8fa" stroke="#8c959f"/>
+<rect x="20" y="367" width="540" height="523" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="30" y="361" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#57606a">mt</text>
+<path d="M590 367 V345 H638 V367" fill="#f6f8fa" stroke="#8c959f"/>
+<rect x="590" y="367" width="320" height="338" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="600" y="361" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#57606a">exec</text>
+<path d="M940 367 V345 H981 V367" fill="#f6f8fa" stroke="#8c959f"/>
+<rect x="940" y="367" width="640" height="523" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="950" y="361" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#57606a">gui</text>
+<path d="M20 932 V910 H75 V932" fill="#f6f8fa" stroke="#8c959f"/>
+<rect x="20" y="932" width="540" height="98" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="30" y="926" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#57606a">bench</text>
+<rect x="40" y="70" width="270" height="95" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="175.0" y="88" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">Body</text>
+<line x1="40" y1="96" x2="310" y2="96" stroke="#1f2328" stroke-width="0.8"/>
+<text x="48" y="113" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- pos: P2d, vel: V2d, mass</text>
+<line x1="40" y1="119" x2="310" y2="119" stroke="#1f2328" stroke-width="0.8"/>
+<text x="48" y="136" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ updateVelocity(acc, dt)</text>
+<text x="48" y="153" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ updatePos(dt)</text>
+<rect x="40" y="190" width="270" height="89" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="175.0" y="208" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">NBodySimulation</text>
+<line x1="40" y1="216" x2="310" y2="216" stroke="#1f2328" stroke-width="0.8"/>
+<text x="48" y="233" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ initRandom(n, seed)</text>
+<text x="48" y="250" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ execute(nSteps)</text>
+<text x="48" y="267" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ computeTotalGForceOnBody(b, bodies)</text>
+<rect x="380" y="70" width="170" height="103" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="465.0" y="86" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="465.0" y="103" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">BodyView</text>
+<line x1="380" y1="110" x2="550" y2="110" stroke="#1f2328" stroke-width="0.8"/>
+<text x="388" y="127" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getX(), getY()</text>
+<text x="388" y="144" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getVx(), getVy()</text>
+<text x="388" y="161" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getMass()</text>
+<rect x="580" y="70" width="240" height="137" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="700.0" y="86" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="700.0" y="103" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">SimulationEngine</text>
+<line x1="580" y1="110" x2="820" y2="110" stroke="#1f2328" stroke-width="0.8"/>
+<text x="588" y="127" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ step()</text>
+<text x="588" y="144" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ runSteps(m)</text>
+<text x="588" y="161" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getBodies(): List&lt;BodyView&gt;</text>
+<text x="588" y="178" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getVirtualTime()</text>
+<text x="588" y="195" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ shutdown()</text>
+<rect x="850" y="70" width="210" height="137" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="955.0" y="86" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="955.0" y="103" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">SimulationController</text>
+<line x1="850" y1="110" x2="1060" y2="110" stroke="#1f2328" stroke-width="0.8"/>
+<text x="858" y="127" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ start()</text>
+<text x="858" y="144" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ pause()</text>
+<text x="858" y="161" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ stepOnce()</text>
+<text x="858" y="178" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ stop()</text>
+<text x="858" y="195" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getState()</text>
+<rect x="1090" y="70" width="250" height="69" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1215.0" y="86" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="1215.0" y="103" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">SimulationListener</text>
+<line x1="1090" y1="110" x2="1340" y2="110" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1098" y="127" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ onStepCompleted(bodies, vt, n)</text>
+<rect x="1370" y="70" width="190" height="120" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1465.0" y="86" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«enum»</text>
+<text x="1465.0" y="103" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">SimulationState</text>
+<line x1="1370" y1="110" x2="1560" y2="110" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1378" y="127" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">IDLE</text>
+<text x="1378" y="144" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">RUNNING</text>
+<text x="1378" y="161" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">PAUSED</text>
+<text x="1378" y="178" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">STOPPED</text>
+<rect x="1370" y="205" width="190" height="89" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1465.0" y="223" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">SimulationConfig</text>
+<line x1="1370" y1="231" x2="1560" y2="231" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1378" y="248" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ DEFAULT_BODIES = 500</text>
+<text x="1378" y="265" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ DEFAULT_DT = 0.01</text>
+<text x="1378" y="282" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ DEFAULT_SEED = 42</text>
+<rect x="40" y="385" width="250" height="214" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="165.0" y="403" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">MultiThreadedEngine</text>
+<line x1="40" y1="411" x2="290" y2="411" stroke="#1f2328" stroke-width="0.8"/>
+<text x="48" y="428" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- bodies: List&lt;Body&gt;</text>
+<text x="48" y="445" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- dt: double</text>
+<text x="48" y="462" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- barrier: Barrier</text>
+<text x="48" y="479" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- workers: List&lt;Worker&gt;</text>
+<text x="48" y="496" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- vt: double</text>
+<line x1="40" y1="502" x2="290" y2="502" stroke="#1f2328" stroke-width="0.8"/>
+<text x="48" y="519" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ step()</text>
+<text x="48" y="536" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ runSteps(m)</text>
+<text x="48" y="553" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getBodies()</text>
+<text x="48" y="570" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getVirtualTime()</text>
+<text x="48" y="587" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ shutdown()</text>
+<rect x="330" y="385" width="210" height="143" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="435.0" y="401" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«extends Thread»</text>
+<text x="435.0" y="418" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">Worker</text>
+<line x1="330" y1="425" x2="540" y2="425" stroke="#1f2328" stroke-width="0.8"/>
+<text x="338" y="442" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- bodies: List&lt;Body&gt;</text>
+<text x="338" y="459" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- from, to: int</text>
+<text x="338" y="476" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- dt: double</text>
+<text x="338" y="493" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- barrier: Barrier</text>
+<line x1="330" y1="499" x2="540" y2="499" stroke="#1f2328" stroke-width="0.8"/>
+<text x="338" y="516" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ run()</text>
+<rect x="330" y="560" width="210" height="69" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="435.0" y="576" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«interface»</text>
+<text x="435.0" y="593" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">Barrier</text>
+<line x1="330" y1="600" x2="540" y2="600" stroke="#1f2328" stroke-width="0.8"/>
+<text x="338" y="617" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ hitAndWaitAll()</text>
+<rect x="330" y="680" width="210" height="112" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="435.0" y="698" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">BarrierImpl</text>
+<line x1="330" y1="706" x2="540" y2="706" stroke="#1f2328" stroke-width="0.8"/>
+<text x="338" y="723" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- nParticipants: int</text>
+<text x="338" y="740" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- nArrived: int</text>
+<text x="338" y="757" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- lap: int</text>
+<line x1="330" y1="763" x2="540" y2="763" stroke="#1f2328" stroke-width="0.8"/>
+<text x="338" y="780" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ synchronized hitAndWaitAll()</text>
+<rect x="610" y="385" width="280" height="248" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="750.0" y="403" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">ExecutorEngine</text>
+<line x1="610" y1="411" x2="890" y2="411" stroke="#1f2328" stroke-width="0.8"/>
+<text x="618" y="428" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- bodies: List&lt;Body&gt;</text>
+<text x="618" y="445" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- dt: double</text>
+<text x="618" y="462" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- numThreads: int</text>
+<text x="618" y="479" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- executor: ExecutorService</text>
+<text x="618" y="496" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- virtualTime: double</text>
+<line x1="610" y1="502" x2="890" y2="502" stroke="#1f2328" stroke-width="0.8"/>
+<text x="618" y="519" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ step()</text>
+<text x="618" y="536" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ runSteps(m)</text>
+<text x="618" y="553" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getBodies()</text>
+<text x="618" y="570" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getVirtualTime()</text>
+<text x="618" y="587" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ shutdown()</text>
+<text x="618" y="604" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- createVelocityTasks()</text>
+<text x="618" y="621" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- checkErrors(futures)</text>
+<rect x="960" y="385" width="300" height="271" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1110.0" y="403" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">DefaultSimulationController</text>
+<line x1="960" y1="411" x2="1260" y2="411" stroke="#1f2328" stroke-width="0.8"/>
+<text x="968" y="428" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- engine: SimulationEngine</text>
+<text x="968" y="445" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- listener: SimulationListener</text>
+<text x="968" y="462" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- lock: Object</text>
+<text x="968" y="479" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- state: SimulationState (volatile)</text>
+<text x="968" y="496" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- stepRequested: boolean</text>
+<text x="968" y="513" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- stepNumber: long</text>
+<line x1="960" y1="519" x2="1260" y2="519" stroke="#1f2328" stroke-width="0.8"/>
+<text x="968" y="536" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ start(), pause()</text>
+<text x="968" y="553" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ stepOnce(), stop()</text>
+<text x="968" y="570" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ getState()</text>
+<text x="968" y="587" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- runLoop()</text>
+<text x="968" y="604" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- waitForNextStep()</text>
+<text x="968" y="621" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- createSnapshot(bodies)</text>
+<line x1="960" y1="627" x2="1260" y2="627" stroke="#1f2328" stroke-width="0.8"/>
+<text x="968" y="644" font-size="12" font-weight="normal" font-style="italic" text-anchor="start" fill="#57606a">record BodySnapshot implements BodyView</text>
+<rect x="1300" y="385" width="260" height="160" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1430.0" y="401" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«extends JFrame»</text>
+<text x="1430.0" y="418" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">SimulationFrame</text>
+<line x1="1300" y1="425" x2="1560" y2="425" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1308" y="442" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- controller: SimulationController</text>
+<text x="1308" y="459" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- bodiesPanel: BodiesPanel</text>
+<text x="1308" y="476" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- start/pause/step/stopBtn</text>
+<line x1="1300" y1="482" x2="1560" y2="482" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1308" y="499" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ setController(c)</text>
+<text x="1308" y="516" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ onStepCompleted(bodies, vt, n)</text>
+<text x="1308" y="533" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- refreshControls(state)</text>
+<rect x="1300" y="640" width="260" height="109" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1430.0" y="656" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#57606a">«extends JPanel»</text>
+<text x="1430.0" y="673" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">BodiesPanel</text>
+<line x1="1300" y1="680" x2="1560" y2="680" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1308" y="697" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">- bodies: List&lt;BodyView&gt;</text>
+<line x1="1300" y1="703" x2="1560" y2="703" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1308" y="720" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ updateBodies(snapshot)</text>
+<text x="1308" y="737" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328"># paintComponent(g)</text>
+<rect x="1300" y="790" width="260" height="55" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1430.0" y="808" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">GuiMain</text>
+<line x1="1300" y1="816" x2="1560" y2="816" stroke="#1f2328" stroke-width="0.8"/>
+<text x="1308" y="833" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ main(args)</text>
+<rect x="40" y="950" width="250" height="55" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="165.0" y="968" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f2328">BenchmarkMain</text>
+<line x1="40" y1="976" x2="290" y2="976" stroke="#1f2328" stroke-width="0.8"/>
+<text x="48" y="993" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1f2328">+ main(args)</text>
+<path d="M310 100 L380 100" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M165 385 L165 330 L640 330 L640 207" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M760 385 L760 207" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1000 385 L1000 207" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1320 385 L1320 139" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M435 680 L435 629" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M290 440 L330 440" fill="none" stroke="#1f2328" stroke-width="1.1" marker-start="url(#diamond)" marker-end="url(#open)"/>
+<text x="296" y="434" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">1..n</text>
+<path d="M435 528 L435 560" fill="none" stroke="#1f2328" stroke-width="1.1" marker-end="url(#open)"/>
+<path d="M290 590 L330 590" fill="none" stroke="#1f2328" stroke-width="1.1" marker-end="url(#open)"/>
+<path d="M345 385 L345 230 L310 230" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="300" y="302" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">«use»</text>
+<path d="M680 385 L680 340 L345 340" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1220 385 L1220 139" fill="none" stroke="#1f2328" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="1228" y="250" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">listener</text>
+<path d="M970 385 L970 280 L800 280 L800 207" fill="none" stroke="#1f2328" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="868" y="274" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">engine</text>
+<path d="M1500 385 L1500 362 L1040 362 L1040 207" fill="none" stroke="#1f2328" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="1380" y="357" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">controller</text>
+<path d="M1430 545 L1430 640" fill="none" stroke="#1f2328" stroke-width="1.1" marker-start="url(#diamond)" marker-end="url(#open)"/>
+<path d="M1300 815 L1110 815 L1110 656" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="1130" y="810" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">«create»</text>
+<path d="M1300 840 L840 840 L840 633" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="850" y="834" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">«create»</text>
+<path d="M165 950 L165 599" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="172" y="880" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">«create»</text>
+<path d="M290 985 L760 985 L760 633" fill="none" stroke="#1f2328" stroke-width="1.1" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="680" y="979" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#57606a">«create»</text>
+</svg>

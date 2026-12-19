@@ -1,8 +1,6 @@
 # Assignment #02 - Simulazione N-Body concorrente
 
-Concurrent Systems, a.a. 2026-2027, ISI LM, UNIBO Cesena
-
-**Autori:** Federica Guiducci, Sohail Mama
+Federica Guiducci, Sohail Mama
 
 ---
 
@@ -18,12 +16,13 @@ Il problema si presta bene a una **decomposizione sui dati**: dividiamo i corpi 
 
 Ogni step ha due fasi, che leggono e scrivono cose diverse:
 
-* **Forze e velocità**: legge le posizioni di **tutti** i corpi e le masse; scrive la velocità del corpo elaborato.
-* **Posizioni**: legge la velocità del corpo elaborato; scrive la posizione del corpo elaborato.
+- **Forze e velocità**: legge le posizioni di **tutti** i corpi e le masse; scrive la velocità del corpo elaborato.
+- **Posizioni**: legge la velocità del corpo elaborato; scrive la posizione del corpo elaborato.
+
 Da qui vengono fuori due vincoli di sincronizzazione:
 
-- **fase 1 → fase 2 (stesso step)**: non si può aggiornare nessuna posizione finché non sono finiti _tutti_ i calcoli delle forze dello step. Se no un'attività rischia di leggere la posizione già aggiornata di un altro corpo e calcolare forze sbagliate (una race condition sui dati);
-- **fase 2 → fase 1 (step successivo)**: lo step `t+1` parte solo quando tutte le posizioni dello step `t` sono state aggiornate.
+* **fase 1 → fase 2 (stesso step)**: non si può aggiornare nessuna posizione finché non sono finiti _tutti_ i calcoli delle forze dello step. Se no un'attività rischia di leggere la posizione già aggiornata di un altro corpo e calcolare forze sbagliate (una race condition sui dati);
+* **fase 2 → fase 1 (step successivo)**: lo step `t+1` parte solo quando tutte le posizioni dello step `t` sono state aggiornate.
 
 Dentro una singola fase invece non ci sono conflitti: ogni corpo lo scrive una sola attività, e quello che si scrive in una fase (le velocità nella fase 1, le posizioni nella fase 2) nessun altro lo legge nella stessa fase. Per questo non ci serve il _double buffering_, bastano dei punti di sincronizzazione tra una fase e l'altra. Se si rispettano questi vincoli e si sommano le forze nello stesso ordine, ogni versione concorrente dà risultati **identici bit per bit** a quella sequenziale.
 
@@ -188,25 +187,26 @@ finally:
 
 Transizioni di stato del controller:
 
-* **`IDLE`**:
-  * `start` → `RUNNING` (crea il thread di simulazione)
-  * `pause` → non ammesso
-  * `stepOnce` → `PAUSED` (crea il thread ed esegue uno step)
-  * `stop` → `STOPPED`
-* **`RUNNING`**:
-  * `start` → non ammesso
-  * `pause` → `PAUSED`
-  * `stepOnce` → non ammesso
-  * `stop` → `STOPPED`
-* **`PAUSED`**:
-  * `start` → `RUNNING`
-  * `pause` → non ammesso
-  * `stepOnce` → esegue uno step, resta `PAUSED`
-  * `stop` → `STOPPED`
-* **`STOPPED`**:
-  * `start`, `pause`, `stepOnce`, `stop` → non ammessi
+- **`IDLE`**:
+  - `start` → `RUNNING` (crea il thread di simulazione)
+  - `pause` → non ammesso
+  - `stepOnce` → `PAUSED` (crea il thread ed esegue uno step)
+  - `stop` → `STOPPED`
+- **`RUNNING`**:
+  - `start` → non ammesso
+  - `pause` → `PAUSED`
+  - `stepOnce` → non ammesso
+  - `stop` → `STOPPED`
+- **`PAUSED`**:
+  - `start` → `RUNNING`
+  - `pause` → non ammesso
+  - `stepOnce` → esegue uno step, resta `PAUSED`
+  - `stop` → `STOPPED`
+- **`STOPPED`**:
+  - `start`, `pause`, `stepOnce`, `stop` → non ammessi
 
 Un comando che non ha senso nello stato corrente viene ignorato e comunque la view abilita solo i pulsanti dei comandi ammessi.
+
 ### 5.3 Interazione con l'EDT
 
 L'EDT fa solo due cose: gestisce i pulsanti (operazioni brevi sul monitor) e disegna. Per questo la GUI resta reattiva anche con tanti corpi. Alla fine di ogni step il controller fa una **copia immutabile** dello stato dei corpi (`BodySnapshot`) e la passa alla view. L'EDT legge solo la copia, quindi non può vedere stati a metà mentre il motore calcola lo step successivo.
@@ -276,7 +276,7 @@ Su `SIM` LTSA non trova violazioni: `PHASES` è rispettata, non ci sono deadlock
 
 ## 7. Verifica con Java PathFinder
 
-Il modello FSP del capitolo 6 verifica il pro,tocollo. Con JPF volevamo controllare il codice Java, con `synchronized`, `wait()` e `notifyAll()`, e vedere se in qualche ordine di esecuzione dei thread qualcosa va storto.
+Il modello FSP del capitolo 6 verifica il protocollo. Con JPF volevamo controllare il codice Java, con `synchronized`, `wait()` e `notifyAll()`, e vedere se in qualche ordine di esecuzione dei thread qualcosa va storto.
 
 ### 7.1 Programma verificato
 
